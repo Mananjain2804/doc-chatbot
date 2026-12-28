@@ -95,7 +95,7 @@ def test_ask_with_empty_store(client):
 
 def test_eval_passages_are_exact_quotes():
     root = Path(__file__).parent.parent
-    for name in ("questions.json",):
+    for name in ("questions.json", "questions_new.json"):
         for q in json.loads((root / "eval" / name).read_text(encoding="utf-8")):
             if q["expected_source"]:
                 page = (root / "data" / q["expected_source"]).read_text(encoding="utf-8")
