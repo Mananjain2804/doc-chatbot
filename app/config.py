@@ -1,0 +1,24 @@
+"""Settings, read from environment variables so nothing is hard-coded."""
+
+import os
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Settings:
+    # Where ChromaDB keeps its files on disk.
+    db_dir: str = os.getenv("DB_DIR", "chroma_db")
+    collection: str = os.getenv("COLLECTION", "documents")
+    # Sentence-transformers model used to embed chunks and questions.
+    embed_model: str = os.getenv("EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+    # Small instruct model that writes the answer. Set GENERATOR=none to
+    # skip generation and return the best-matching passages instead.
+    generator: str = os.getenv("GENERATOR", "Qwen/Qwen2.5-0.5B-Instruct")
+    max_new_tokens: int = int(os.getenv("MAX_NEW_TOKENS", "256"))
+    # Chunking: about 200 words per chunk with 40 words of overlap.
+    chunk_words: int = int(os.getenv("CHUNK_WORDS", "200"))
+    chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "40"))
+    top_k: int = int(os.getenv("TOP_K", "4"))
+
+
+settings = Settings()

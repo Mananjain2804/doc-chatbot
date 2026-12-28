@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document chatbot</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1f2328; }
+  h1 { font-size: 1.4rem; }
+  section { border: 1px solid #d0d7de; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+  input[type=text] { width: 100%; padding: .6rem; font-size: 1rem; box-sizing: border-box; }
+  button { margin-top: .6rem; padding: .5rem 1rem; font-size: .95rem; cursor: pointer; }
+  #answer { white-space: pre-wrap; line-height: 1.5; }
+  .source { font-size: .85rem; color: #57606a; margin-top: .4rem; }
+  .muted { color: #57606a; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Ask your documents</h1>
+
+<section>
+  <strong>1. Upload documents</strong> <span class="muted">(.pdf, .txt or .md)</span><br>
+  <input id="files" type="file" multiple accept=".pdf,.txt,.md">
+  <button id="upload">Upload</button>
+  <div id="uploadStatus" class="muted"></div>
+</section>
+
+<section>
+  <strong>2. Ask a question</strong>
+  <input id="question" type="text" placeholder="e.g. What is the refund policy?">
+  <button id="ask">Ask</button>
+  <div id="answer"></div>
+  <div id="sources"></div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+
+$("upload").onclick = async () => {
+  const files = $("files").files;
+  if (!files.length) { $("uploadStatus").textContent = "Pick at least one file."; return; }
+  const form = new FormData();
+  for (const f of files) form.append("files", f);
+  $("uploadStatus").textContent = "Uploading and indexing...";
+  const res = await fetch("/upload", { method: "POST", body: form });
+  const data = await res.json();
+  $("uploadStatus").textContent = res.ok
+    ? `Indexed ${data.total_chunks} chunks in total.`
+    : `Error: ${data.detail}`;
+};
+
+$("ask").onclick = async () => {
+  const question = $("question").value.trim();
+  if (question.length < 3) return;
+  $("answer").textContent = "Thinking...";
+  $("sources").innerHTML = "";
+  const res = await fetch("/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+  });
+  const data = await res.json();
+  if (!res.ok) { $("answer").textContent = "Error: " + JSON.stringify(data.detail); return; }
+  $("answer").textContent = data.answer;
+  for (const s of data.sources) {
+    const div = document.createElement("div");
+    div.className = "source";
+    div.textContent = `[${s.n}] ${s.source}, chunk ${s.chunk} (score ${s.score}): ${s.preview}...`;
+    $("sources").appendChild(div);
+  }
+};
+</script>
+</body>
+</html>

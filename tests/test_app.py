@@ -1,0 +1,90 @@
+"""Tests run without downloading any model: a tiny bag-of-words embedder
+stands in for sentence-transformers, and GENERATOR=none skips the LLM."""
+
+import hashlib
+import math
+
+import chromadb
+import pytest
+from fastapi.testclient import TestClient
+
+from app.answer import Answerer, build_prompt
+from app.main import app, get_answerer, get_store
+from app.store import DocumentStore, chunk_text
+
+
+class HashEmbedder:
+    """Maps each word to one of 256 buckets; similar texts share buckets."""
+
+    def embed(self, texts):
+        vectors = []
+        for text in texts:
+            v = [0.0] * 256
+            for word in text.lower().split():
+                v[int(hashlib.md5(word.strip(".,?!").encode()).hexdigest(), 16) % 256] += 1
+            norm = math.sqrt(sum(x * x for x in v)) or 1.0
+            vectors.append([x / norm for x in v])
+        return vectors
+
+
+@pytest.fixture
+def store():
+    client = chromadb.EphemeralClient()
+    name = "test_" + hashlib.md5(str(id(client)).encode()).hexdigest()[:8]
+    return DocumentStore(embedder=HashEmbedder(), client=client, collection=name)
+
+
+@pytest.fixture
+def client(store):
+    app.dependency_overrides[get_store] = lambda: store
+    app.dependency_overrides[get_answerer] = lambda: Answerer(model_name="none")
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+def test_chunking_overlaps_and_covers_all_words():
+    words = [f"w{i}" for i in range(450)]
+    chunks = chunk_text(" ".join(words), source="doc.txt", size=200, overlap=40)
+    assert [len(c.text.split()) for c in chunks] == [200, 200, 130]
+    assert chunks[1].text.split()[0] == "w160"          # 40-word overlap
+    assert chunks[-1].text.split()[-1] == "w449"        # nothing dropped
+
+
+def test_chunking_rejects_bad_overlap():
+    with pytest.raises(ValueError):
+        chunk_text("a b c", source="x", size=10, overlap=10)
+
+
+def test_search_finds_the_right_document(store):
+    store.add_file("refunds.txt", b"Refunds are issued within 14 days of a return request.")
+    store.add_file("shipping.txt", b"Orders ship from Bengaluru within two business days.")
+    hits = store.search("How many days for refunds?", k=1)
+    assert hits[0]["source"] == "refunds.txt"
+
+
+def test_prompt_numbers_passages():
+    prompt = build_prompt("Q?", [{"source": "a.txt", "text": "alpha"}, {"source": "b.txt", "text": "beta"}])
+    assert "[1] (a.txt) alpha" in prompt and "[2] (b.txt) beta" in prompt
+
+
+def test_api_upload_then_ask(client):
+    files = [("files", ("faq.md", b"# FAQ\nThe clinic opens at 9 am and closes at 6 pm.", "text/markdown"))]
+    up = client.post("/upload", files=files)
+    assert up.status_code == 200 and up.json()["total_chunks"] == 1
+
+    res = client.post("/ask", json={"question": "When does the clinic open?"})
+    body = res.json()
+    assert res.status_code == 200
+    assert "9 am" in body["answer"]
+    assert body["sources"][0]["source"] == "faq.md"
+
+
+def test_api_rejects_unsupported_file(client):
+    res = client.post("/upload", files=[("files", ("data.csv", b"a,b", "text/csv"))])
+    assert res.status_code == 400
+
+
+def test_ask_with_empty_store(client):
+    res = client.post("/ask", json={"question": "Anything there?"})
+    assert res.status_code == 200
+    assert "couldn't find" in res.json()["answer"]
