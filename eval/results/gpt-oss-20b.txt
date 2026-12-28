@@ -1,0 +1,48 @@
+66 chunks of 200 words, overlap 40
+
+page HIT   passage HIT   When does a background task run relative to the response?
+    refused=False  1s  'A background task is executed **after** the HTTP response has been sent to the client. It runs in the background once the response is returned, so the client does not have to wait for the task to finish. [1]'
+page HIT   passage MISS  What should I use instead of BackgroundTasks for heavy computation that doesn't need to run in the same process?
+    refused=True  2s  'I’m not sure. The passages don’t mention an alternative for heavy computation that should run in a separate process.'
+page HIT   passage HIT   Which three things make up an origin?
+    refused=False  2s  'An origin is made up of three parts: the **protocol** (e.g., `http`, `https`), the **domain** (e.g., `myapp.com`, `localhost`), and the **port** (e.g., `80`, `443`, `8080`).【1】'
+page HIT   passage HIT   How long do browsers cache CORS responses by default?
+    refused=False  2s  'Browsers cache CORS responses for up to **600 seconds** (10 minutes) by default. This is the default value of the `max_age` setting in the CORS middleware.【1】'
+page HIT   passage HIT   What is the difference between FastAPI's HTTPException and Starlette's?
+    refused=False  1s  'FastAPI’s `HTTPException` is a subclass of Starlette’s `HTTPException`. The main difference is that FastAPI’s version accepts any JSON‑serialisable data for the `detail` field, whereas Starlette’s version only accepts a string. In practice you raise FastAPI’s `HTTPException` in your code, but you register exception handlers for Starlette’s `HTTPException` so that the handler can also catch exceptions raised by Starlette internals or extensions. [1]'
+page HIT   passage HIT   Which exception does FastAPI raise internally when a request contains invalid data?
+    refused=False  1s  'FastAPI internally raises a **`RequestValidationError`** when a request contains invalid data. [1]'
+page HIT   passage HIT   Which decorator do I use to create a middleware?
+    refused=False  1s  'Use the `@app.middleware("http")` decorator to create a middleware function. [1]'
+page HIT   passage HIT   Why use time.perf_counter() rather than time.time() to measure how long a request takes?
+    refused=False  1s  '`time.perf_counter()` is preferred because it provides a higher‑resolution, more precise timer than `time.time()`, which is suitable for measuring short durations such as the time a request takes to be processed and a response generated. This precision helps produce more accurate `X‑Process‑Time` headers. [1]'
+page HIT   passage HIT   What does mounting an application mean?
+    refused=False  1s  'Mounting an application means adding a complete, independent sub‑application to a specific path in your main FastAPI app. The mounted sub‑application takes over handling of all URLs that start with that path, and it is completely separate from the main application (its routes, OpenAPI docs, etc., are not merged into the main app). This is different from using an `APIRouter`, which is still part of the main application. [1][3]'
+page HIT   passage HIT   Which package must be installed before an app can receive uploaded files?
+    refused=False  1s  'The app needs the **`python-multipart`** package installed before it can receive uploaded files. [1]'
+page HIT   passage HIT   Where does UploadFile keep a file that is too big for its memory limit?
+    refused=False  1s  '`UploadFile` uses a `SpooledTemporaryFile`. The file is kept in memory until it reaches a configured size limit, after which it is automatically spooled to disk. Thus, when a file is too big for the memory limit, `UploadFile` stores it on disk. [2] [3]'
+page HIT   passage HIT   What Python type does a value read from an environment variable have?
+    refused=False  1s  'The value read from an environment variable is always a string (`str`).【1】'
+page HIT   passage HIT   How do I stop the .env file from being read again on every request?
+    refused=False  1s  "To prevent the `.env` file from being read on every request, wrap the function that creates the `Settings` object with `@lru_cache`. This caches the first created instance and returns the same object for all subsequent calls, so the `.env` file is read only once.  \n\n> “But as we are using the `@lru_cache` decorator on top, the `Settings` object will be created only once, the first time it's called.”【4】"
+page HIT   passage HIT   How long do Let's Encrypt certificates last?
+    refused=False  1s  'Let’s Encrypt certificates are valid for about three months. [1]'
+page HIT   passage HIT   How can one server with a single IP address serve several HTTPS domains?
+    refused=False  1s  'A single server can host multiple HTTPS domains on one IP address by using the **Server Name Indication (SNI)** extension of TLS.  \nSNI lets the client send the domain name it wants to reach during the TLS handshake, so the server can choose the correct certificate for that domain even though only one process is listening on the IP/port combination. The server (often a TLS‑termination proxy such as Traefik, Caddy, Nginx, or HAProxy) holds all the certificates and terminates the TLS connection, then forwards the decrypted HTTP request to the appropriate application. This allows one IP address to serve several HTTPS domains. [1]'
+page HIT   passage HIT   How do I send form data instead of JSON with the TestClient?
+    refused=False  2s  'To send form data with the TestClient you should use the `data` parameter (instead of `json`).  \nThe `data` argument accepts a dictionary of form fields and will be encoded as `application/x-www-form-urlencoded` (or `multipart/form-data` if files are included).  \n\n```python\nclient.post("/endpoint", data={"field1": "value1", "field2": "value2"})\n```\n\nThis tells the TestClient to send the request body as form data rather than JSON. [1]'
+page HIT   passage HIT   Which exception is raised when a WebSocket connection is closed?
+    refused=False  1s  'When a WebSocket connection is closed, the `await websocket.receive_text()` call raises a `WebSocketDisconnect` exception. [1] [2]'
+(not in the documents)  How do I make a failed background task retry automatically?
+    refused=True  1s  'I’m sorry, but the provided passages don’t contain information on how to make a failed background task retry automatically.'
+(not in the documents)  What is the default maximum upload size in megabytes?
+    refused=True  1s  'I’m sorry, but the provided passages don’t contain information about the default maximum upload size.'
+(not in the documents)  How do I limit the number of requests each client can make per minute?
+    refused=True  1s  'I’m sorry, but the provided passages don’t contain information about limiting the number of requests each client can make per minute.'
+
+Page hit rate @ 4:    17/17 = 100%
+Passage hit rate @ 4: 16/17 = 94%
+Seconds per answer: median 1, slowest 2
+Said it doesn't know, unanswerable questions: 3/3 (higher is better)
+Said it doesn't know, answerable questions:   1/17 (lower is better)

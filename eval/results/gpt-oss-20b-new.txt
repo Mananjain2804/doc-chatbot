@@ -1,0 +1,34 @@
+66 chunks of 200 words, overlap 40
+
+page HIT   passage MISS  Can someone send me more than one file in one go?
+    refused=False  1s  'Yes. FastAPI lets you declare a parameter as a list of files, so a client can upload several files in a single request. The framework will give you a `list` of `bytes` or `UploadFile` objects for that field.  \n\n> “You will receive, as declared, a `list` of `bytes` or `UploadFile`s.”【1】'
+page HIT   passage HIT   My sign-up form is slow because it sends a welcome email first. Can people get their reply before the email goes out?
+    refused=False  1s  'Yes. You can return a response to the user immediately and send the welcome e‑mail in a background task that runs after the response has been sent. FastAPI’s `BackgroundTasks` lets you do exactly that: the e‑mail is queued as a background task and the client receives the reply (e.g., “Account created”) before the e‑mail is actually sent. This keeps the sign‑up form fast while still delivering the welcome message asynchronously. [1]'
+page HIT   passage HIT   Someone looks up a product I don't sell. What error number should they get?
+    refused=False  1s  'If the product you’re looking for isn’t available, the API should return a **404 Not Found** error. This indicates that the requested resource does not exist. [4]'
+page HIT   passage HIT   Do I have to pay to get the padlock on my website?
+    refused=False  1s  'No – you can obtain a secure HTTPS certificate for free.  Let’s\u202fEncrypt, for example, provides HTTPS certificates at no cost and automates their acquisition and renewal, allowing you to have a “padlock” (i.e., a valid TLS certificate) on your site without paying for it. [3]'
+page HIT   passage HIT   Which port do secure websites normally use?
+    refused=False  1s  'Secure websites normally use port **443** for HTTPS traffic. [2] [4]'
+page HIT   passage HIT   Will the folder of images I'm sharing show up in my API's docs page?
+    refused=False  1s  'No. Mounting a `StaticFiles` instance creates a separate sub‑application that serves the files, but it is **not** part of the main FastAPI application’s OpenAPI schema. Therefore the static files (e.g., your image folder) will not appear in the automatically generated API docs page.  \n\n> “Mounting means adding a complete “independent” application… The OpenAPI and docs from your main application won’t include anything from the mounted application”【2】.'
+page HIT   passage HIT   If I let every website talk to my API, will logins still work?
+    refused=False  2s  "If you configure your API to allow every origin (e.g., `allow_origins = ['*']`) **and** you also want to support credentials such as cookies or Authorization headers, that will not work. The CORS specification requires that when credentials are allowed (`allow_credentials = True`), the list of allowed origins cannot be the wildcard `'*'`; you must explicitly list each origin that is permitted. Therefore, if you let every website talk to your API with the wildcard, any login flow that relies on cookies or bearer tokens will fail because the browser will not send those credentials to a cross‑origin request that has `Access‑Control‑Allow‑Credentials: true` but also `Access‑Control‑Allow‑Origin: *`. To keep logins working, you need to specify the exact origins that should be allowed and set `allow_credentials=True` for those origins."
+page HIT   passage MISS  Do I need to write async in front of my tests?
+    refused=False  1s  'No – you don’t need to mark your test functions as `async`.  \nThe calls to the FastAPI client in the tests are normal (synchronous) calls, so you can use `pytest` directly without adding `async` to the test definitions.  \n\n[1]'
+page HIT   passage HIT   Does it matter if I type my setting names in capitals?
+    refused=False  1s  'No – the case of the setting names does not matter.  \nPydantic’s `BaseSettings` reads environment variables in a case‑insensitive way, so an upper‑case variable such as `APP_NAME` will still be mapped to the attribute `app_name` in your settings class. [1]'
+page HIT   passage HIT   Will the example chat still work if I run several copies of the server?
+    refused=False  1s  'No. The example chat keeps all connected clients in a single in‑memory list that lives only in the process that runs the server. If you start several copies of the server, each copy will have its own separate list, so messages sent to one instance will not be broadcast to clients connected to another instance. The documentation notes that this approach “will only work while the process is running, and will only work with a single process”【1】.'
+(not in the documents)  How do I let people sign in with their Google account?
+    refused=True  1s  'I’m sorry, but the provided passages don’t contain information about enabling Google account sign‑in.'
+(not in the documents)  How much will it cost me per month to keep this online?
+    refused=True  2s  "I don't know."
+(not in the documents)  How do I shrink big photos after someone uploads them?
+    refused=True  2s  'I’m sorry, but the provided passages don’t contain information on how to shrink or resize photos after they’re uploaded.'
+
+Page hit rate @ 4:    10/10 = 100%
+Passage hit rate @ 4: 8/10 = 80%
+Seconds per answer: median 1, slowest 2
+Said it doesn't know, unanswerable questions: 3/3 (higher is better)
+Said it doesn't know, answerable questions:   0/10 (lower is better)
