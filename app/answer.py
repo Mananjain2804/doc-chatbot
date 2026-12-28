@@ -31,9 +31,14 @@ class Answerer:
             best = hits[0]
             return f"Most relevant passage [1] from {best['source']}: {best['text']}"
         if self._pipe is None:
+            import torch
             from transformers import pipeline
 
-            self._pipe = pipeline("text-generation", model=self.model_name)
+            # The models ship as bfloat16, which most CPUs run about 5x slower
+            # than float32. float32 needs twice the memory (4 GB per billion weights),
+            # so set GENERATOR_DTYPE=bfloat16 if a larger model doesn't fit.
+            dtype = settings.generator_dtype or ("auto" if torch.cuda.is_available() else "float32")
+            self._pipe = pipeline("text-generation", model=self.model_name, dtype=dtype)
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": build_prompt(question, hits)},

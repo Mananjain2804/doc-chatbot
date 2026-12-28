@@ -11,9 +11,12 @@ class Settings:
     collection: str = os.getenv("COLLECTION", "documents")
     # Sentence-transformers model used to embed chunks and questions.
     embed_model: str = os.getenv("EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-    # Small instruct model that writes the answer. Set GENERATOR=none to
+    # Instruct model that writes the answer. On a slow computer, use the
+    # smaller Qwen/Qwen2.5-0.5B-Instruct. Set GENERATOR=none to
     # skip generation and return the best-matching passages instead.
-    generator: str = os.getenv("GENERATOR", "Qwen/Qwen2.5-0.5B-Instruct")
+    generator: str = os.getenv("GENERATOR", "Qwen/Qwen2.5-1.5B-Instruct")
+    # Empty picks float32 on a CPU and the model's own format on a GPU.
+    generator_dtype: str = os.getenv("GENERATOR_DTYPE", "")
     max_new_tokens: int = int(os.getenv("MAX_NEW_TOKENS", "256"))
     # Chunking: about 200 words per chunk with 40 words of overlap.
     chunk_words: int = int(os.getenv("CHUNK_WORDS", "200"))

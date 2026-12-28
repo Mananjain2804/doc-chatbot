@@ -2,7 +2,7 @@
 
 Ask questions about your own documents and get answers that cite the exact passages they came from. Upload PDFs, text or Markdown files; the app splits them into chunks, embeds them, stores them in ChromaDB and answers with a small open model that is told to use only the retrieved passages.
 
-**Stack:** FastAPI · ChromaDB · sentence-transformers (`all-MiniLM-L6-v2`) · Hugging Face Transformers (`Qwen2.5-0.5B-Instruct`) · plain HTML front end
+**Stack:** FastAPI · ChromaDB · sentence-transformers (`all-MiniLM-L6-v2`) · Hugging Face Transformers (`Qwen2.5-1.5B-Instruct`) · plain HTML front end
 
 ## How it works
 
@@ -12,7 +12,7 @@ Ask questions about your own documents and get answers that cite the exact passa
 
 ## Run it
 
-You need Python 3.10 or newer. The first run downloads the embedding model (about 90 MB) and the answer model (about 1 GB).
+You need Python 3.10 or newer. The first run downloads the embedding model (about 90 MB) and the answer model (about 3 GB).
 
 ```bash
 python -m venv .venv
@@ -30,7 +30,7 @@ Open http://127.0.0.1:8000, upload a document and ask a question about it.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `GENERATOR` | `Qwen/Qwen2.5-0.5B-Instruct` | Answer model, or `none` |
+| `GENERATOR` | `Qwen/Qwen2.5-1.5B-Instruct` | Answer model, or `none` |
 | `EMBED_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model |
 | `CHUNK_WORDS` / `CHUNK_OVERLAP` | `200` / `40` | Chunk size and overlap, in words |
 | `TOP_K` | `4` | Passages retrieved per question |

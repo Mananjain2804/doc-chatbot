@@ -1,0 +1,47 @@
+68 chunks of 200 words, overlap 40
+
+page HIT   passage HIT   When does a background task run relative to the response?
+    refused=False  'After'
+page HIT   passage MISS  What should I use instead of BackgroundTasks for heavy computation that doesn't need to run in the same process?
+    refused=False  'Dependency Injection'
+page HIT   passage HIT   Which three things make up an origin?
+    refused=False  'Specific HTTP headers or all of them with the wildcard `"*"`.'
+page HIT   passage HIT   How long do browsers cache CORS responses by default?
+    refused=False  '200'
+page HIT   passage HIT   What is the difference between FastAPI's HTTPException and Starlette's?
+    refused=False  "The main difference between FastAPI's HTTPException and Starlette's HTTPException is that:\n\n- **FastAPI's**: Inherits from Starlette's HTTPException.\n- **Starlette's**: Only accepts strings for the detail field.\n\nSo, you can raise FastAPI's HTTPException as normal in your code, but you must register it for Starlette's HTTPException in order to catch and handle it properly."
+page HIT   passage HIT   Which exception does FastAPI raise internally when a request contains invalid data?
+    refused=False  'FastAPI internally raises a `RequestValidationError`.'
+page HIT   passage HIT   Which decorator do I use to create a middleware?
+    refused=False  '@app.middleware("http")'
+page HIT   passage HIT   Why use time.perf_counter() rather than time.time() to measure how long a request takes?
+    refused=False  'To measure how long a request takes, you should use `time.perf_counter()` instead of `time.time()`.'
+page HIT   passage HIT   What does mounting an application mean?
+    refused=False  'mounting an application means adding a complete "independent" application in a specific path, that then takes care of handling all the sub-paths.'
+page HIT   passage HIT   Which package must be installed before an app can receive uploaded files?
+    refused=False  'To receive uploaded files, first install <a href="https://github.com/Kludex/python-multipart" class="external-link" target="_blank">`python-multipart`</a>.'
+page HIT   passage HIT   Where does UploadFile keep a file that is too big for its memory limit?
+    refused=False  'In FastAPI, when uploading a file larger than the specified memory limit, the file is written to disk rather than being stored in memory. This allows the file to be processed later on by any library expecting a file-like object.'
+page HIT   passage HIT   What Python type does a value read from an environment variable have?
+    refused=False  'Pydantic provides a great utility to handle these settings coming from environment variables with <a href="https://docs.pydantic.dev/latest/concepts/pydantic_settings/">Pydantic: Settings management</a>.'
+page HIT   passage HIT   How do I stop the .env file from being read again on every request?
+    refused=False  'To stop the .env file from being read again on every request, you should remove the `@lru_cache` decorator from the `Settings` object.'
+page HIT   passage HIT   How long do Let's Encrypt certificates last?
+    refused=False  'About 3 months'
+page HIT   passage HIT   How can one server with a single IP address serve several HTTPS domains?
+    refused=False  'One single server with a single IP address can serve several HTTPS domains by configuring it in a DNS server, listening on the public IP address, and having all the HTTPS certificates in the server.'
+page HIT   passage HIT   How do I send form data instead of JSON with the TestClient?
+    refused=False  'To send form data instead of JSON with the TestClient, you should use the `data` parameter instead of passing a dictionary.'
+page HIT   passage HIT   Which exception is raised when a WebSocket connection is closed?
+    refused=False  'WebSocketDisconnect'
+(not in the documents)  How do I make a failed background task retry automatically?
+    refused=False  'To make a failed background task retry automatically, you can add a retry logic inside the `on_exception` callback of the task function. Here’s how you can achieve this:\n\n```python\nfrom fastapi import BackgroundTasks, Request\nimport asyncio\n\n# Define the task function\nasync def my_background_task(request: Request):\n    # Your background task implementation here\n    await asyncio.sleep(1)\n    print("Task completed")\n\n# Create a background task\nbg_task = BackgroundTasks().add_task(my_background_task)\n\n# Run the request\nrequest = Request(...)\n\n# Add the background task to the request\nrequest.add_header(\'X-Failed-Task\', \'true\')\n\n# Start the background task\nloop = asyncio.get_event_loop()\ntry:\n    loop.run_until_complete(bg_task)\nexcept Exception as e:\n    print(f"Failed background task: {e}")\n```\n\nIn this example:\n1. We define the `my_background_task` function which contains the actual background task.\n2. We create a `BackgroundTasks` instance and add our task function to it.\n3. We set the `X-Failed-Task` header to true on the request.\n4. We start the background task.\n\nThis way, any failed background task will be retried upon'
+(not in the documents)  What is the default maximum upload size in megabytes?
+    refused=False  'According to the passage, the default maximum upload size in Megabytes is 1 MB.'
+(not in the documents)  How do I limit the number of requests each client can make per minute?
+    refused=False  'To limit the number of requests each client can make per minute, you can implement a middleware that checks if the current timestamp falls within a certain window of time. If it does, you can block the client from making further requests until the specified time has passed. Below is an example implementation:\n\n```python\nimport time\nfrom fastapi import FastAPI, Request, Response\nfrom starlette.middleware.base import BaseMiddleware\n\nclass TimeLimitMiddleware(BaseMiddleware):\n    def __init__(self, app: FastAPI):\n        super().__init__()\n        self.app = app\n\n    async def dispatch(self, request: Request, call_next: callable) -> Response:\n        start_time = time.time()\n        \n        # Check if the current time is within the allowed window\n        if time.time() - start_time > 60:  # 60 seconds is 1 minute\n            await call_next(request)\n            return Response(status_code=429)  # 429 Too Many Requests\n\n        return await call_next(request)\n\n# Example usage\napp = FastAPI()\n\n@app.middleware("http")\nclass TimeLimitMiddleware(MiddlewareBase):\n    async def dispatch(self, request: Request, call_next: Callable[..., Any]) -> Response:\n        start_time ='
+
+Page hit rate @ 4:    17/17 = 100%
+Passage hit rate @ 4: 16/17 = 94%
+Said it doesn't know, unanswerable questions: 0/3 (higher is better)
+Said it doesn't know, answerable questions:   0/17 (lower is better)

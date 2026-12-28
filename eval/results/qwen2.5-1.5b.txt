@@ -1,0 +1,47 @@
+68 chunks of 200 words, overlap 40
+
+page HIT   passage HIT   When does a background task run relative to the response?
+    refused=False  'After returning a response.'
+page HIT   passage MISS  What should I use instead of BackgroundTasks for heavy computation that doesn't need to run in the same process?
+    refused=False  "If you need to perform heavy background computation and you don't necessarily need it to be run by the same process, you can create the object yourself in your code and return a Starlette Response including it."
+page HIT   passage HIT   Which three things make up an origin?
+    refused=False  'An origin consists of three components:\n\n1. Protocol: For example, `http`, `https`.\n2. Domain: Such as `myapp.com`, `localhost`, `localhost.tiangolo.com`.\n3. Port: Like `80`, `443`, `8080`.\n\nThese elements combine to form a unique identifier for a web resource.'
+page HIT   passage HIT   How long do browsers cache CORS responses by default?
+    refused=False  "The middleware responds to two particular types of HTTP request... ### CORS preflight requests These are any `OPTIONS` request with `Origin` and `Access-Control-Request-Method` headers. In this case the middleware will intercept the incoming request and respond with appropriate CORS headers, and either a `200` or `400` response for informational purposes. ### Simple requests Any request with an `Origin` header. In this case the middleware will pass the request through as normal, but will include appropriate CORS headers on the response. The default parameters used by the `CORSMiddleware` implementation are restrictive by default, so you'll need to explicitly enable particular origins, methods, or headers, in order for browsers to be permitted to use them in a Cross-Domain context. The default value for max age is 600 seconds."
+page HIT   passage HIT   What is the difference between FastAPI's HTTPException and Starlette's?
+    refused=False  "The main difference between FastAPI's HTTPException and Starlette's HTTPException is that FastAPI's HTTPException accepts any JSON-able data for the detail field, whereas Starlette's HTTPException only accepts strings for it."
+page HIT   passage HIT   Which exception does FastAPI raise internally when a request contains invalid data?
+    refused=False  'The exception that FastAPI raises internally when a request contains invalid data is called `RequestValidationError`.'
+page HIT   passage HIT   Which decorator do I use to create a middleware?
+    refused=False  '@app.middleware("http")'
+page HIT   passage HIT   Why use time.perf_counter() rather than time.time() to measure how long a request takes?
+    refused=False  '[1] [1]'
+page HIT   passage HIT   What does mounting an application mean?
+    refused=False  'Mounting an application means adding a complete "independent" application in a specific path, which then handles all the sub-paths independently.'
+page HIT   passage HIT   Which package must be installed before an app can receive uploaded files?
+    refused=False  '[pip-install-python-multipart]'
+page HIT   passage HIT   Where does UploadFile keep a file that is too big for its memory limit?
+    refused=False  'Disk'
+page HIT   passage HIT   What Python type does a value read from an environment variable have?
+    refused=False  'A value read from an environment variable has the type `str`.'
+page HIT   passage HIT   How do I stop the .env file from being read again on every request?
+    refused=False  'The passage states: "But as we are using the @lru_cache decorator on top, the Settings object will be created only once, the first time it\'s called." So, to stop the .env file from being read again on every request, one should use the lru_cache decorator.'
+page HIT   passage HIT   How long do Let's Encrypt certificates last?
+    refused=False  'About 3 months.'
+page HIT   passage HIT   How can one server with a single IP address serve several HTTPS domains?
+    refused=False  'One server with a single IP address can serve several HTTPS domains by implementing the Server Name Indication (SNI) extension within the TLS protocol. This allows the server to present multiple SSL/TLS certificates corresponding to different domain names without needing separate IP addresses.'
+page HIT   passage HIT   How do I send form data instead of JSON with the TestClient?
+    refused=False  'Use the `data` parameter instead.'
+page HIT   passage HIT   Which exception is raised when a WebSocket connection is closed?
+    refused=False  'WebSocketDisconnect exception is raised when a WebSocket connection is closed.'
+(not in the documents)  How do I make a failed background task retry automatically?
+    refused=True  "I don't have enough information to determine how to make a failed background task retry automatically based on the given passage."
+(not in the documents)  What is the default maximum upload size in megabytes?
+    refused=True  "I don't know."
+(not in the documents)  How do I limit the number of requests each client can make per minute?
+    refused=True  "I don't know."
+
+Page hit rate @ 4:    17/17 = 100%
+Passage hit rate @ 4: 16/17 = 94%
+Said it doesn't know, unanswerable questions: 3/3 (higher is better)
+Said it doesn't know, answerable questions:   0/17 (lower is better)
