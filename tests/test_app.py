@@ -53,6 +53,17 @@ def test_chunking_overlaps_and_covers_all_words():
     assert chunks[-1].text.split()[-1] == "w449"        # nothing dropped
 
 
+def test_chunking_keeps_sentences_whole():
+    sentences = [f"Sentence {i} has exactly\nseven words here." for i in range(20)]
+    chunks = chunk_text(" ".join(sentences), source="x", size=30, overlap=10)
+    whole = {" ".join(s.split()) for s in sentences}
+    for c in chunks:
+        assert len(c.text.split()) <= 30
+        assert {s + "." for s in c.text.rstrip(".").split(". ")} <= whole
+    assert whole == {s + "." for c in chunks for s in c.text.rstrip(".").split(". ")}   # nothing dropped
+    assert chunks[1].text.startswith("Sentence 3 ")     # repeats one whole sentence
+
+
 def test_chunking_rejects_bad_overlap():
     with pytest.raises(ValueError):
         chunk_text("a b c", source="x", size=10, overlap=10)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol, Sequence
@@ -58,21 +59,50 @@ def read_text(filename: str, data: bytes) -> str:
     raise ValueError(f"Unsupported file type: {suffix} (use .pdf, .txt or .md)")
 
 
+# A new unit starts at a blank line, a heading, a list item, a code fence, or
+# after a sentence ends. A single line break doesn't count: PDFs wrap mid-sentence.
+# ponytail: regex, not an NLP sentence splitter; "Dr. Smith" would split.
+UNIT_BREAK = re.compile(r"""
+    \n\s*\n | \n(?=\s*(?:\#{1,6}\s|[*+-]\s|\d+[.)]\s|```|/{3,}))
+    | (?:(?<=[.!?])|(?<=[.!?][*"')\]]))(?<![Ee]\.g\.)(?<![Ii]\.e\.)(?<!\b\d\.)\s+(?=[A-Z"'(\[*`])
+""", re.VERBOSE)
+
+
+def split_units(text: str) -> list[str]:
+    """Sentences, headings, list items and code lines, whitespace collapsed."""
+    return [u for u in (" ".join(part.split()) for part in UNIT_BREAK.split(text)) if u]
+
+
 def chunk_text(text: str, source: str, size: int = settings.chunk_words,
                overlap: int = settings.chunk_overlap) -> list[Chunk]:
-    """Split text into chunks of `size` words that overlap by `overlap` words."""
+    """Pack whole sentences into chunks of up to `size` words. Each chunk repeats
+    the last whole sentences of the one before, up to `overlap` words. Only a
+    single sentence longer than `size` is cut."""
     if overlap >= size:
         raise ValueError("overlap must be smaller than size")
-    words = text.split()
-    chunks, start, index = [], 0, 0
-    while start < len(words):
-        piece = " ".join(words[start:start + size])
-        chunks.append(Chunk(text=piece, source=source, index=index))
-        index += 1
-        if start + size >= len(words):
-            break
-        start += size - overlap
-    return chunks
+    pieces: list[str] = []
+    current: list[str] = []         # units in the chunk being built
+
+    def words(units: list[str]) -> int:
+        return sum(len(u.split()) for u in units)
+
+    for unit in split_units(text):
+        w = unit.split()
+        if len(w) > size:
+            if current:
+                pieces.append(" ".join(current))
+                current = []
+            starts = range(0, len(w) - overlap, size - overlap)
+            pieces += [" ".join(w[k:k + size]) for k in starts]
+            continue
+        if current and words(current) + len(w) > size:
+            pieces.append(" ".join(current))
+            while current and (words(current) > overlap or words(current) + len(w) > size):
+                current.pop(0)
+        current.append(unit)
+    if current:
+        pieces.append(" ".join(current))
+    return [Chunk(text=t, source=source, index=n) for n, t in enumerate(pieces)]
 
 
 class DocumentStore:

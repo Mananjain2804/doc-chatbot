@@ -6,7 +6,7 @@ Ask questions about your own documents and get answers that cite the exact passa
 
 ## How it works
 
-1. **Upload:** `/upload` reads each file (pypdf for PDFs), splits it into 200-word chunks with a 40-word overlap and stores each chunk with its source and position.
+1. **Upload:** `/upload` reads each file (pypdf for PDFs), packs whole sentences into chunks of up to 200 words with up to 40 words of overlap and stores each chunk with its source and position.
 2. **Retrieve:** `/ask` embeds the question and pulls the 4 most similar chunks (cosine similarity).
 3. **Answer:** the chunks are numbered and passed to the model with an instruction to cite them as [1], [2] and to say "I don't know" when the answer isn't there. The response lists every source with its similarity score.
 
