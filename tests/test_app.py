@@ -3,14 +3,17 @@ stands in for sentence-transformers, and GENERATOR=none skips the LLM."""
 
 import hashlib
 import json
+from dataclasses import replace
 import math
 from pathlib import Path
 
 import chromadb
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app.answer import Answerer, build_prompt
+import app.answer as answer_module
+from app.answer import Answerer, AnswerError, build_prompt
 from app.main import app, get_answerer, get_store
 from app.store import DocumentStore, chunk_text
 from eval.run_eval import has_passage, is_refusal
@@ -118,3 +121,51 @@ def test_eval_scoring():
     assert is_refusal("I don't know.") and is_refusal("The passages do not mention a limit.")
     assert is_refusal("I don't have enough information to determine that.")
     assert not is_refusal("Certificates last about 3 months [1].")
+
+
+HITS = [{"source": "a.txt", "text": "alpha"}]
+
+
+@pytest.fixture
+def cloudflare(monkeypatch):
+    """A fake Cloudflare: set .reply, then read .sent."""
+    class Fake:
+        reply = httpx.Response(200, json={"choices": [{"message": {"content": " Yes [1]. "}}]})
+
+        def post(self, url, **kwargs):
+            self.sent = {"url": url, **kwargs}
+            if isinstance(self.reply, Exception):
+                raise self.reply
+            return self.reply
+    fake = Fake()
+    monkeypatch.setattr(answer_module.httpx, "post", fake.post)
+    monkeypatch.setattr(answer_module, "settings", replace(
+        answer_module.settings, cloudflare_account_id="acc", cloudflare_api_token="test-token"))
+    return fake
+
+
+def test_cloudflare_request_and_answer(cloudflare):
+    assert Answerer("@cf/openai/gpt-oss-20b").answer("Q?", HITS) == "Yes [1]."
+    assert "/accounts/acc/ai/v1/chat/completions" in cloudflare.sent["url"]
+    assert cloudflare.sent["headers"]["Authorization"] == "Bearer test-token"
+    assert cloudflare.sent["json"]["messages"][1]["content"] == build_prompt("Q?", HITS)
+
+
+@pytest.mark.parametrize("reply, message", [
+    (httpx.Response(401), "rejected"), (httpx.Response(429), "limit"), (httpx.Response(500), "HTTP 500"),
+    (httpx.Response(200, text="oops"), "unexpected"), (httpx.ConnectTimeout("x"), "reach"),
+    (httpx.Response(200, json={"choices": [{"message": {"content": None}}]}), "empty"),
+])
+def test_cloudflare_errors_are_clear_and_hide_the_token(cloudflare, reply, message):
+    cloudflare.reply = reply
+    with pytest.raises(AnswerError, match=message) as err:
+        Answerer("@cf/x").answer("Q?", HITS)
+    assert "test-token" not in str(err.value) and "test-token" not in repr(answer_module.settings)
+
+
+def test_cloudflare_error_reaches_the_page(client, store, monkeypatch):
+    monkeypatch.setattr(answer_module, "settings", replace(answer_module.settings, cloudflare_api_token=""))
+    app.dependency_overrides[get_answerer] = lambda: Answerer("@cf/x")
+    store.add_file("a.txt", b"Some text to find.")
+    res = client.post("/ask", json={"question": "What text?"})
+    assert res.status_code == 502 and "CLOUDFLARE_API_TOKEN" in res.json()["detail"]

@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from .answer import Answerer
+from .answer import Answerer, AnswerError
 from .config import settings
 from .store import DocumentStore
 
@@ -57,8 +57,12 @@ async def upload(files: list[UploadFile] = File(...), store: DocumentStore = Dep
 def ask(q: Question, store: DocumentStore = Depends(get_store),
         answerer: Answerer = Depends(get_answerer)):
     hits = store.search(q.question, k=q.top_k)
+    try:
+        answer = answerer.answer(q.question, hits)
+    except AnswerError as err:
+        raise HTTPException(status_code=502, detail=str(err)) from err
     return {
-        "answer": answerer.answer(q.question, hits),
+        "answer": answer,
         "sources": [{"n": i, "source": h["source"], "chunk": h["chunk"], "score": h["score"],
                      "preview": h["text"][:200]} for i, h in enumerate(hits, 1)],
     }
