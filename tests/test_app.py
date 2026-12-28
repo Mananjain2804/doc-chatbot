@@ -2,7 +2,9 @@
 stands in for sentence-transformers, and GENERATOR=none skips the LLM."""
 
 import hashlib
+import json
 import math
+from pathlib import Path
 
 import chromadb
 import pytest
@@ -11,6 +13,7 @@ from fastapi.testclient import TestClient
 from app.answer import Answerer, build_prompt
 from app.main import app, get_answerer, get_store
 from app.store import DocumentStore, chunk_text
+from eval.run_eval import has_passage, is_refusal
 
 
 class HashEmbedder:
@@ -88,3 +91,19 @@ def test_ask_with_empty_store(client):
     res = client.post("/ask", json={"question": "Anything there?"})
     assert res.status_code == 200
     assert "couldn't find" in res.json()["answer"]
+
+
+def test_eval_passages_are_exact_quotes():
+    root = Path(__file__).parent.parent
+    for name in ("questions.json",):
+        for q in json.loads((root / "eval" / name).read_text(encoding="utf-8")):
+            if q["expected_source"]:
+                page = (root / "data" / q["expected_source"]).read_text(encoding="utf-8")
+                assert q["passage"] in page, q["question"]
+
+
+def test_eval_scoring():
+    assert has_passage("a  b\nc", ["x a b c y"]) and not has_passage("a c", ["a b c"])
+    assert is_refusal("I don't know.") and is_refusal("The passages do not mention a limit.")
+    assert is_refusal("I don't have enough information to determine that.")
+    assert not is_refusal("Certificates last about 3 months [1].")
