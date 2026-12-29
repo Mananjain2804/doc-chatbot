@@ -2,6 +2,8 @@
 
 Upload PDFs, text or Markdown files and ask questions about them. The app finds the most relevant passages, has an open model write an answer from them, and lists the passages underneath so you can check it.
 
+**[Try the live demo](https://doc-chatbot-8qxc.onrender.com)**. It runs on a free server that sleeps when nobody is using it, so the first page can take a minute or more to load.
+
 The demo documents are ten pages of the [FastAPI documentation](https://github.com/fastapi/fastapi/tree/0.115.0/docs/en/docs).
 
 ![The app answering a question about Let's Encrypt certificates with gpt-oss-20b on Cloudflare, with its four sources](screenshot.png)
