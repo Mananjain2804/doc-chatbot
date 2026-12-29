@@ -33,6 +33,10 @@ class Settings:
     chunk_words: int = int(os.getenv("CHUNK_WORDS", "200"))
     chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "40"))
     top_k: int = int(os.getenv("TOP_K", "4"))
+    # Public demo: see app/demo.py.
+    demo: bool = os.getenv("DEMO", "") == "1"
+    demo_daily_limit: int = int(os.getenv("DEMO_DAILY_LIMIT", "200"))
+    demo_visitor_limit: int = int(os.getenv("DEMO_VISITOR_LIMIT", "20"))
 
 
 settings = Settings()

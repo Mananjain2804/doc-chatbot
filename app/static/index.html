@@ -13,12 +13,20 @@
   #answer { white-space: pre-wrap; line-height: 1.5; }
   .source { font-size: .85rem; color: #57606a; margin-top: .4rem; }
   .muted { color: #57606a; font-size: .9rem; }
+  .demo .local-only, body:not(.demo) .demo-only { display: none; }
 </style>
 </head>
 <body>
 <h1>Ask your documents</h1>
 
-<section>
+<section class="demo-only">
+  <strong>Live demo</strong>
+  <p>This demo answers from ten pages of the <a href="https://github.com/fastapi/fastapi/tree/0.115.0/docs/en/docs">FastAPI documentation</a>.
+  Try "How long do Let's Encrypt certificates last?" or "Can someone send me more than one file in one go?".</p>
+  <p class="muted">Questions are sent to Cloudflare to write the answer, so don't enter anything private. Answers can be wrong: check the passages underneath.</p>
+</section>
+
+<section class="local-only">
   <strong>1. Upload documents</strong> <span class="muted">(.pdf, .txt or .md)</span><br>
   <input id="files" type="file" multiple accept=".pdf,.txt,.md">
   <button id="upload">Upload</button>
@@ -26,8 +34,8 @@
 </section>
 
 <section>
-  <strong>2. Ask a question</strong>
-  <input id="question" type="text" placeholder="e.g. What is the refund policy?">
+  <strong><span class="local-only">2. </span>Ask a question</strong>
+  <input id="question" type="text" placeholder="Type your question" aria-label="Your question">
   <button id="ask">Ask</button>
   <div id="answer"></div>
   <div id="sources"></div>
