@@ -15,7 +15,8 @@ class Settings:
     # Where ChromaDB keeps its files on disk.
     db_dir: str = os.getenv("DB_DIR", "chroma_db")
     collection: str = os.getenv("COLLECTION", "documents")
-    # Sentence-transformers model used to embed chunks and questions.
+    # Sentence-transformers model used to embed chunks and questions, or "onnx"
+    # for a build of all-MiniLM-L6-v2 that needs no PyTorch.
     embed_model: str = os.getenv("EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
     # Instruct model that writes the answer. On a slow computer, use the
     # smaller Qwen/Qwen2.5-0.5B-Instruct. A name that starts with @cf/ runs on

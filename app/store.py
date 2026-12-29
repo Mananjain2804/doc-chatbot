@@ -105,12 +105,40 @@ def chunk_text(text: str, source: str, size: int = settings.chunk_words,
     return [Chunk(text=t, source=source, index=n) for n, t in enumerate(pieces)]
 
 
+class OnnxEmbedder:
+    """The same all-MiniLM-L6-v2 through ChromaDB's ONNX build: no PyTorch and
+    less than half the memory. Kept in the project folder so a host's build step can fetch it."""
+
+    def __init__(self):
+        self._model = None
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        if self._model is None:
+            import onnxruntime
+            from chromadb.utils.embedding_functions.onnx_mini_lm_l6_v2 import ONNXMiniLM_L6_V2
+
+            folder = Path(__file__).parent.parent / ".onnx"
+            self._model = ONNXMiniLM_L6_V2()
+            self._model.DOWNLOAD_PATH = folder
+            self._model._download_model_if_not_exists()
+            # One thread: by default the others keep spinning after each search and
+            # use seconds of CPU time, which a small free host doesn't have.
+            options = onnxruntime.SessionOptions()
+            options.intra_op_num_threads = options.inter_op_num_threads = 1
+            self._model.model = onnxruntime.InferenceSession(
+                folder / "onnx" / "model.onnx", options, providers=["CPUExecutionProvider"])
+            # ChromaDB pads every text to 256 tokens, which makes a short question
+            # as slow as a full page. One text at a time needs no padding.
+            self._model.tokenizer.no_padding()
+        return [[float(x) for x in self._model([text])[0]] for text in texts]
+
+
 class DocumentStore:
     """A ChromaDB collection plus the embedder used to fill and search it."""
 
     def __init__(self, embedder: Embedder | None = None, client=None,
                  collection: str = settings.collection):
-        self.embedder = embedder or SentenceTransformerEmbedder()
+        self.embedder = embedder or (OnnxEmbedder() if settings.embed_model == "onnx" else SentenceTransformerEmbedder())
         self.client = client or chromadb.PersistentClient(path=settings.db_dir)
         self.collection = self.client.get_or_create_collection(
             collection, metadata={"hnsw:space": "cosine"})
