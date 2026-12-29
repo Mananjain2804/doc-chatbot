@@ -46,6 +46,20 @@ Set one of these before starting the app (PowerShell: `$env:NAME="value"`, cmd: 
 - **Less memory:** `GENERATOR_DTYPE=bfloat16`. Halves what the answer model needs, but is several times slower on most CPUs.
 - **No answer model:** `GENERATOR=none`. Returns the best-matching passage instead of a written answer.
 
+### Host a public demo
+
+`DEMO=1` makes the app safe to share: uploads are switched off, it answers only from the pages in `data/`, and questions are limited per visitor and per day. [render.yaml](render.yaml) sets this up on [Render's free plan](https://render.com/docs/free) with a Cloudflare model. You type the Cloudflare account ID and token into Render when it asks for them.
+
+To try the demo on your own computer, set up `.env` for Cloudflare as above, then set `DEMO=1`, `EMBED_MODEL=onnx` and `DB_DIR=demo_db`, and run:
+
+```bash
+pip install -r requirements-demo.txt
+python -m app.demo                   # builds the index
+uvicorn app.main:app
+```
+
+`EMBED_MODEL=onnx` runs the same search model without PyTorch, to fit in 512 MB of memory. On all 27 answerable questions it found the same 4 passages.
+
 ## Settings
 
 Set these as environment variables or in a `.env` file.
@@ -55,10 +69,12 @@ Set these as environment variables or in a `.env` file.
 | `GENERATOR` | `Qwen/Qwen2.5-1.5B-Instruct` | Answer model: a Hugging Face name, a Cloudflare name starting with `@cf/`, or `none` |
 | `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` | none | Needed for `@cf/` models |
 | `GENERATOR_DTYPE` | `float32` on a CPU | Set `bfloat16` to halve the memory; on most CPUs it is several times slower |
-| `EMBED_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model |
+| `EMBED_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model, or `onnx` for the same one without PyTorch |
 | `CHUNK_WORDS` / `CHUNK_OVERLAP` | `200` / `40` | Largest chunk and overlap, in words |
 | `TOP_K` | `4` | Passages retrieved per question |
 | `DB_DIR` | `chroma_db` | Where ChromaDB stores data |
+| `DEMO` | off | Set `1` for a [public demo](#host-a-public-demo) |
+| `DEMO_VISITOR_LIMIT` / `DEMO_DAILY_LIMIT` | `20` / `200` | Questions a day in the demo, per visitor and in total |
 
 ## Evaluation
 

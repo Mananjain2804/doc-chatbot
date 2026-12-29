@@ -1,0 +1,24 @@
+# Render Blueprint for the public demo. Secrets are typed into Render, never here.
+services:
+  - type: web
+    name: doc-chatbot
+    runtime: python
+    plan: free
+    region: singapore
+    autoDeployTrigger: 'off'
+    buildCommand: pip install -r requirements-demo.txt && python -m app.demo
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      - key: DEMO
+        value: '1'
+      - key: EMBED_MODEL
+        value: onnx
+      - key: GENERATOR
+        value: '@cf/openai/gpt-oss-20b'
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
