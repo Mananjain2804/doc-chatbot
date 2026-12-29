@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import httpx
 
 from .config import settings
@@ -22,6 +24,10 @@ class AnswerError(Exception):
     """The answer model failed. The message is safe to show to the user."""
 
 
+# Loading the certificates takes most of a second of CPU time, so do it once.
+ssl_context = lru_cache(httpx.create_ssl_context)
+
+
 def ask_cloudflare(model: str, messages: list[dict]) -> str:
     """Run a chat model on Cloudflare Workers AI (OpenAI-compatible endpoint)."""
     if not (settings.cloudflare_account_id and settings.cloudflare_api_token):
@@ -33,7 +39,8 @@ def ask_cloudflare(model: str, messages: list[dict]) -> str:
     try:
         res = httpx.post(
             f"https://api.cloudflare.com/client/v4/accounts/{settings.cloudflare_account_id}/ai/v1/chat/completions",
-            headers={"Authorization": f"Bearer {settings.cloudflare_api_token}"}, json=body, timeout=60)
+            headers={"Authorization": f"Bearer {settings.cloudflare_api_token}"}, json=body, timeout=60,
+            verify=ssl_context())
     except httpx.HTTPError as err:
         raise AnswerError(f"Couldn't reach Cloudflare ({type(err).__name__}).") from err
     if res.status_code in (401, 403):
