@@ -1,12 +1,30 @@
 # Document chatbot
 
-Upload PDFs, text or Markdown files and ask questions about them. The app finds the most relevant passages, has an open model write an answer from them, and lists the passages underneath so you can check it.
+Ask questions about your own documents and get an answer you can check.
 
-**[Try the live demo](https://doc-chatbot-8qxc.onrender.com)**. It runs on a free server that sleeps when nobody is using it, so the first page can take a minute or more to load.
+A chatbot can sound just as sure when it's wrong. This one is told to answer only from the PDF, text or Markdown files you give it, and to say "I don't know" when they don't have the answer. It lists the passages it was given under every answer, so you can check it. I tested how well that works with 33 questions, and the results are below, including the misses.
 
-The demo documents are ten pages of the [FastAPI documentation](https://github.com/fastapi/fastapi/tree/0.115.0/docs/en/docs).
+**[Try the live demo](https://doc-chatbot-8qxc.onrender.com)**. It answers from ten pages of the [FastAPI documentation](https://github.com/fastapi/fastapi/tree/0.115.0/docs/en/docs). It runs on a free server that sleeps when nobody is using it, so the first page can take a minute or more to load.
 
 ![The app answering a question about Let's Encrypt certificates with gpt-oss-20b on Cloudflare, with its four sources](screenshot.png)
+
+## Results at a glance
+
+With `gpt-oss-20b`, the model used in the live demo:
+
+| | Result |
+| --- | --- |
+| Questions the documents answer | 26 of 27 correct, none wrong, one "I don't know" |
+| Questions the documents don't answer | 6 of 6 got "I don't know" |
+| Time per answer | about 1 second |
+
+What the tests showed:
+
+- **The answer model mattered most.** With the same questions, passages and prompt, moving from a 0.5B to a 1.5B model took correct answers from 9 (graded by an AI) to 14 out of 17.
+- **Smaller chunks made search worse.** I expected the opposite. With 100-word chunks, the exact passage came first for 8 of 17 questions, down from 14.
+- **Everyday wording is harder to search.** The right page was always found, but the exact passage came first for only 3 of 10 questions.
+
+[Evaluation](#evaluation) has the full tables, how the answers were graded, and what the comparisons can't show.
 
 **Stack:** FastAPI, ChromaDB, sentence-transformers (`all-MiniLM-L6-v2`), Hugging Face Transformers (`Qwen2.5-1.5B-Instruct`) or Cloudflare Workers AI (`gpt-oss-20b`), plain HTML
 
@@ -157,6 +175,12 @@ The laptop was short of free memory during both 1.5B runs, which may have slowed
 - `gpt-oss-20b` sometimes adds details that aren't in the passages.
 - The FastAPI pages pull their code samples in from other files, so the chatbot can't see that code.
 - 33 questions is a small test, and only 6 of them check for "I don't know".
+
+## What I'd improve next
+
+- **Search ranking:** re-order the passages with a second model, so the exact passage comes first more often. The one missed answer was a search miss.
+- **Code samples:** pull in the code that the FastAPI pages link to, so the chatbot can answer questions about it.
+- **A bigger test:** add more questions, especially ones the documents can't answer.
 
 ## Tests
 
